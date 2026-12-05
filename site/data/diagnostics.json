@@ -1,0 +1,139 @@
+{
+ "fy2026_completions_by_kind": [
+  {
+   "kind": "decision",
+   "n": 1018207
+  },
+  {
+   "kind": "other:C",
+   "n": 191563
+  },
+  {
+   "kind": "other:T",
+   "n": 127421
+  },
+  {
+   "kind": "other:F",
+   "n": 25367
+  },
+  {
+   "kind": "other:X",
+   "n": 15005
+  },
+  {
+   "kind": "other:K",
+   "n": 1038
+  }
+ ],
+ "pending_cases_base": [
+  {
+   "d": "2025-09-30",
+   "n": 3410940
+  },
+  {
+   "d": "2026-09-30",
+   "n": 3023627
+  }
+ ],
+ "pending_if_other_comp_open": [
+  {
+   "d": "2025-09-30",
+   "n": 5002092
+  },
+  {
+   "d": "2026-09-30",
+   "n": 4837619
+  }
+ ],
+ "pending_if_no_decision_open": [
+  {
+   "d": "2025-09-30",
+   "n": 5002158
+  },
+  {
+   "d": "2026-09-30",
+   "n": 4837685
+  }
+ ],
+ "open_proceedings_by_case_type": [
+  {
+   "case_type": "RMV",
+   "n": 2967948
+  },
+  {
+   "case_type": "AOC",
+   "n": 6578
+  },
+  {
+   "case_type": "WHO",
+   "n": 3216
+  },
+  {
+   "case_type": "DEP",
+   "n": 1314
+  },
+  {
+   "case_type": "CFR",
+   "n": 229
+  },
+  {
+   "case_type": "REC",
+   "n": 148
+  },
+  {
+   "case_type": "EXC",
+   "n": 80
+  },
+  {
+   "case_type": "RFR",
+   "n": 65
+  },
+  {
+   "case_type": null,
+   "n": 29
+  },
+  {
+   "case_type": "D",
+   "n": 26
+  },
+  {
+   "case_type": "N",
+   "n": 17
+  },
+  {
+   "case_type": "R",
+   "n": 8
+  },
+  {
+   "case_type": "C",
+   "n": 2
+  },
+  {
+   "case_type": "CSR",
+   "n": 2
+  },
+  {
+   "case_type": "AOL",
+   "n": 2
+  },
+  {
+   "case_type": "NAC",
+   "n": 2
+  },
+  {
+   "case_type": "T",
+   "n": 1
+  }
+ ],
+ "missing_start": [
+  {
+   "n": 63656,
+   "open_n": 1553
+  }
+ ],
+ "future_or_bad_comp": [
+  {
+   "n": 1275
+  }
+ ]
+}
