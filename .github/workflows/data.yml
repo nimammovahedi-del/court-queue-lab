@@ -39,6 +39,7 @@ jobs:
         run: |
           pip install -q duckdb==1.4.2
           python pipeline/export.py /mnt/eoir site/data "$(cat /mnt/eoir/release.txt)"
+          python pipeline/diagnose.py /mnt/eoir site/data
           jq --arg lm "${{ steps.check.outputs.lm }}" '.source_last_modified=$lm' site/data/meta.json > m && mv m site/data/meta.json
           node pipeline/backtest.mjs site/data
       - name: Commit
