@@ -207,7 +207,7 @@
    "n": 2
   },
   {
-   "case_type": "NAC",
+   "case_type": "CSR",
    "n": 2
   },
   {
@@ -215,7 +215,7 @@
    "n": 2
   },
   {
-   "case_type": "CSR",
+   "case_type": "NAC",
    "n": 2
   },
   {
