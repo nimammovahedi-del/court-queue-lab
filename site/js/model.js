@@ -138,6 +138,7 @@ export function hiresNeeded(cal, params, target, maxHires = 2000) {
     const s = simulate(cal, { ...params, hiresPerYear: h, runs: 150 });
     return s.pending.p50[s.pending.p50.length - 1] <= target;
   };
+  if (ok(0)) return 0;
   if (!ok(hi)) return null;
   while (hi - lo > 5) { const mid = Math.floor((lo + hi) / 2); if (ok(mid)) hi = mid; else lo = mid; }
   return hi;

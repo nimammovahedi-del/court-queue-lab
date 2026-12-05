@@ -83,7 +83,7 @@ function run() {
   const target = num("target");
   if (target != null) {
     const h = hiresNeeded(cal, p, target);
-    html += `<p>Hires per year needed to bring the middle projection under ${fmt(target)} within ${num("years")} years: <b>${h == null ? "more than 2,000" : fmt(h)}</b>.</p>`;
+    html += `<p>Hires per year needed to bring the middle projection under ${fmt(target)} within ${num("years")} years: <b>${h == null ? "more than 2,000" : h === 0 ? "none beyond the settings above" : fmt(h)}</b>.</p>`;
   }
   $("#out").innerHTML = html;
 }
