@@ -88,8 +88,8 @@ function run() {
   $("#out").innerHTML = html;
 }
 
-$("#checks").innerHTML = "<tr><th>Figure</th><th>Rebuilt here</th><th>EOIR published</th><th>Gap</th></tr>" +
-  meta.checks.map((c) => `<tr><td>${c.what}</td><td>${fmt(c.ours)}</td><td>${fmt(c.eoir)}</td><td>${c.ours == null ? "–" : ((100 * (c.ours - c.eoir)) / c.eoir).toFixed(1) + "%"}</td></tr>`).join("");
+$("#checks").innerHTML = "<tr><th>Figure</th><th>Rebuilt here</th><th>Published</th><th>By</th><th>Gap</th></tr>" +
+  meta.checks.map((c) => { const pub = c.published ?? c.eoir; return `<tr><td>${c.what}</td><td>${fmt(c.ours)}</td><td>${fmt(pub)}</td><td>${c.source ?? "EOIR"}</td><td>${c.ours == null ? "–" : ((100 * (c.ours - pub)) / pub).toFixed(2) + "%"}</td></tr>`; }).join("");
 $("#bt").innerHTML = "<tr><th>Months ahead</th><th>Forecasts</th><th>Typical miss</th><th>Inside 80% range</th></tr>" +
   Object.entries(bt.national.summary).map(([h, r]) => `<tr><td>${h}</td><td>${r.forecasts}</td><td>${r.medianAbsErrPct}%</td><td>${r.insideBandPct}%</td></tr>`).join("");
 $("#meta").textContent = `Source: EOIR case data release ${meta.release}, ${fmt(meta.cases)} cases, ${fmt(meta.proceedings)} proceedings. Built ${meta.built}.`;

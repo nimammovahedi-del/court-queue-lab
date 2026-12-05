@@ -55,10 +55,13 @@ def fy_sum(field, fy):
 def pending_at(m):
     return national["pending_end"][national["months"].index(m)] if m in national["months"] else None
 
+# Published figures to compare against. TRAC counts "active" pending cases from the same
+# EOIR file; EOIR's own statistics count more (they appear to include inactive cases).
 checks = [
-  {"what": "Pending, 30 Sep 2025", "ours": pending_at("2025-09"), "eoir": 3722534},
-  {"what": "Pending, 30 Sep 2026", "ours": pending_at("2026-09"), "eoir": 3300793},
-  {"what": "Completions, FY2026", "ours": fy_sum("completions", 2026), "eoir": 973669},
+  {"what": "Pending, 31 Oct 2026", "ours": pending_at("2026-10"), "published": 2979301, "source": "TRAC (active cases)"},
+  {"what": "Pending, 30 Sep 2026", "ours": pending_at("2026-09"), "published": 3300793, "source": "EOIR statistics"},
+  {"what": "Pending, 30 Sep 2025", "ours": pending_at("2025-09"), "published": 3722534, "source": "EOIR statistics"},
+  {"what": "Completions, FY2026", "ours": fy_sum("completions", 2026), "published": 973669, "source": "EOIR statistics"},
 ]
 meta = {
   "release": release,
