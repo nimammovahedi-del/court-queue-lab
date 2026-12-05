@@ -68,6 +68,7 @@ function runOnce(cal, p, r) {
   const arrLevel = Math.exp(r.normal() * cal.arrivalsNoise * u * 1.5);
   const prodLevel = Math.exp(r.normal() * cal.perJudgeNoise * u);
   const attr = Math.max(0, (p.attritionPct / 100) * (1 + 0.25 * u * r.normal())) / 12;
+  let arrWalk = 0, prodWalk = 0; // slow drift: levels wander month by month
   let pending = cal.pending;
   let veterans = p.judges ?? cal.judges;
   const cohorts = []; // {n, age}
@@ -93,9 +94,11 @@ function runOnce(cal, p, r) {
       effective += c.n * f;
     }
     effective += p.tempJudges * (p.tempOutputPct / 100);
-    const arrivals = cal.arrivals * (1 + p.arrivalsChangePct / 100) * arrLevel *
+    arrWalk += r.normal() * cal.arrivalsNoise * u * 0.25;
+    prodWalk += r.normal() * cal.perJudgeNoise * u * 0.15;
+    const arrivals = cal.arrivals * (1 + p.arrivalsChangePct / 100) * arrLevel * Math.exp(arrWalk) *
       Math.exp(r.normal() * cal.arrivalsNoise * u * 0.7);
-    const perJudge = cal.perJudge * (1 + p.perJudgeChangePct / 100) * prodLevel *
+    const perJudge = cal.perJudge * (1 + p.perJudgeChangePct / 100) * prodLevel * Math.exp(prodWalk) *
       Math.exp(r.normal() * cal.perJudgeNoise * u * 0.7);
     const capacity = effective * perJudge;
     const completions = Math.min(pending + arrivals, capacity);
@@ -142,7 +145,7 @@ export function hiresNeeded(cal, params, target, maxHires = 2000) {
 
 // Back-test: from each past origin, forecast with today's method and no policy change,
 // then compare with what happened.
-export function backtest(series, { origins = 36, horizons = [6, 12], window = 12 } = {}) {
+export function backtest(series, { origins = 36, horizons = [6, 12], window = 12, levelUncertainty = 1 } = {}) {
   const n = series.pending_end.length;
   const rows = [];
   for (let o = n - 1 - Math.max(...horizons) - origins + 1; o <= n - 1 - Math.min(...horizons); o++) {
@@ -150,7 +153,7 @@ export function backtest(series, { origins = 36, horizons = [6, 12], window = 12
     const cal = calibrate(series, o, window);
     const maxH = Math.max(...horizons.filter((h) => o + h < n));
     if (!Number.isFinite(maxH)) continue;
-    const sim = simulate(cal, { months: maxH, runs: 300, seed: o + 1 });
+    const sim = simulate(cal, { months: maxH, runs: 300, seed: o + 1, levelUncertainty });
     for (const h of horizons) {
       if (o + h >= n) continue;
       const actual = series.pending_end[o + h];
@@ -174,4 +177,15 @@ export function backtest(series, { origins = 36, horizons = [6, 12], window = 12
     };
   }
   return { rows, summary };
+}
+
+// Pick the uncertainty scale that would have put about 80% of past 12-month outcomes inside the range.
+export function tuneUncertainty(series, { origins = 48, target = 80, horizon = 12 } = {}) {
+  let best = { scale: 1, cover: 0 };
+  for (const scale of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6]) {
+    const cover = backtest(series, { origins, horizons: [horizon], levelUncertainty: scale }).summary[horizon]?.insideBandPct ?? 0;
+    best = { scale, cover };
+    if (cover >= target) break;
+  }
+  return best;
 }

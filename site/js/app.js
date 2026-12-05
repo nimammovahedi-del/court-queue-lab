@@ -71,6 +71,7 @@ function run() {
     months, judges: num("judges"), hiresPerYear: num("hires") ?? 0, attritionPct: num("attrition") ?? 8,
     rampMonths: num("ramp") ?? 12, tempJudges: num("temp") ?? 0, tempOutputPct: num("tempout") ?? 70,
     cap: num("cap") ?? 0, arrivalsChangePct: num("arr") ?? 0, perJudgeChangePct: num("prod") ?? 0,
+    levelUncertainty: bt.national.uncertaintyScale ?? 1,
   };
   const sim = simulate(cal, p);
   chart(s, sim, months);
