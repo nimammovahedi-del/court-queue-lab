@@ -1,0 +1,29 @@
+name: Deploy site
+on:
+  push:
+    branches: [main, claude/project-thread-kx4fif]
+    paths: [site/**, .github/workflows/deploy.yml]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+concurrency: {group: deploy, cancel-in-progress: true}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 605419df56f382e24ff5b0e9f69da85f   # unvault
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.ref_name }}"}
+      - name: Test the model
+        run: node --test site/js/model.test.js
+      - name: Deploy to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          npx -y wrangler@4 pages project create court-queue-lab --production-branch "${{ github.ref_name }}" || true
+          npx -y wrangler@4 pages deploy site --project-name court-queue-lab --branch "${{ github.ref_name }}" --commit-dirty=true
+      - name: No token yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::CLOUDFLARE_API_TOKEN secret is not set, so the site was not deployed."

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Court Queue Lab (test page)</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; color: #111; }
+  fieldset { border: 1px solid #ccc; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem 1rem; }
+  label { display: flex; flex-direction: column; font-size: 13px; }
+  input, select { font: inherit; padding: 2px 4px; }
+  svg { width: 100%; height: auto; border: 1px solid #ddd; margin-top: 1rem; }
+  table { border-collapse: collapse; margin-top: .5rem; font-size: 13px; }
+  td, th { border: 1px solid #ddd; padding: 3px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  .note { color: #555; font-size: 13px; }
+  #out b { font-size: 18px; }
+</style>
+</head>
+<body>
+<h1>Court Queue Lab</h1>
+<p class="note">Test page, no design yet. A what-if model of the US immigration court backlog built from EOIR's monthly case file. Settings live in the address bar, so a link reproduces the scenario.</p>
+
+<form id="f">
+<fieldset>
+  <label>Court <select name="court"><option value="">All courts (national)</option></select></label>
+  <label>Years ahead <input name="years" type="number" min="1" max="10" value="5"></label>
+  <label>Judges today (blank = from data) <input name="judges" type="number" min="0"></label>
+  <label>New judges hired per year <input name="hires" type="number" min="0" value="0"></label>
+  <label>Judges leaving per year (%) <input name="attrition" type="number" min="0" max="50" step="0.5" value="8"></label>
+  <label>Months for a new judge to reach full speed <input name="ramp" type="number" min="0" max="36" value="12"></label>
+  <label>Temporary judges added <input name="temp" type="number" min="0" value="0"></label>
+  <label>Temporary judge output vs permanent (%) <input name="tempout" type="number" min="0" max="150" value="70"></label>
+  <label>Cap on permanent judges (0 = none) <input name="cap" type="number" min="0" value="0"></label>
+  <label>Change in new cases (%) <input name="arr" type="number" min="-90" max="300" value="0"></label>
+  <label>Change in cases finished per judge (%) <input name="prod" type="number" min="-90" max="300" value="0"></label>
+  <label>Target backlog for the "hires needed" search <input name="target" type="number" min="0"></label>
+</fieldset>
+</form>
+
+<div id="out"></div>
+<svg id="chart" viewBox="0 0 1000 420" role="img" aria-label="Backlog history and projection"></svg>
+
+<h2>How the rebuilt numbers compare with EOIR's own</h2>
+<table id="checks"></table>
+
+<h2>Back-test: how good were past "no change" forecasts?</h2>
+<p class="note">From each of the last 48 months, the model forecast the backlog 6 and 12 months ahead using only the data known then, then compared with what happened.</p>
+<table id="bt"></table>
+<p class="note" id="meta"></p>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
