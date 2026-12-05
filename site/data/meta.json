@@ -1,0 +1,27 @@
+{
+  "release": "2026-11-01",
+  "built": "2026-12-05T17:52Z",
+  "first_month": "2000-01",
+  "last_month": "2026-10",
+  "proceedings": 16977771,
+  "cases": 12781749,
+  "spells": 14007809,
+  "checks": [
+    {
+      "what": "Pending, 30 Sep 2025",
+      "ours": 3410877,
+      "eoir": 3722534
+    },
+    {
+      "what": "Pending, 30 Sep 2026",
+      "ours": 3023621,
+      "eoir": 3300793
+    },
+    {
+      "what": "Completions, FY2026",
+      "ours": 1024513,
+      "eoir": 973669
+    }
+  ],
+  "source_last_modified": "Mon, 02 Nov 2026 13:35:41 GMT"
+}
