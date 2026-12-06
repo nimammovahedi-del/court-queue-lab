@@ -203,19 +203,19 @@
    "n": 8
   },
   {
-   "case_type": "AOL",
-   "n": 2
-  },
-  {
    "case_type": "CSR",
    "n": 2
   },
   {
-   "case_type": "C",
+   "case_type": "AOL",
    "n": 2
   },
   {
    "case_type": "NAC",
+   "n": 2
+  },
+  {
+   "case_type": "C",
    "n": 2
   },
   {
