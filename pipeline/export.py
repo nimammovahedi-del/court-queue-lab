@@ -75,6 +75,24 @@ meta = {
 by_custody = series("by_custody")
 by_type = series("by_type")
 
+# Waiting times. Age of cases still pending at the cut date, and time taken by cases
+# finished in the last 12 months, nationally, per court and per custody status.
+asof = cut - datetime.timedelta(days=1)
+def waits(group):
+    key = group or "'all'"
+    pend = {r["k"]: r["q"] for r in rows(f"""SELECT {key} AS k, quantile_cont(datediff('day', start_date, DATE '{asof}'), [0.5, 0.9]) AS q
+      FROM spells WHERE start_date <= DATE '{asof}' AND (end_date IS NULL OR end_date > DATE '{asof}') GROUP BY ALL""")}
+    done = {r["k"]: r["q"] for r in rows(f"""SELECT {key} AS k, quantile_cont(datediff('day', start_date, end_date), [0.5, 0.9]) AS q
+      FROM spells WHERE end_date > DATE '{asof}' - INTERVAL 12 MONTH AND end_date <= DATE '{asof}' GROUP BY ALL""")}
+    return {k: {"pending_age_days": [round(x) for x in (pend.get(k) or [])],
+                "finished_days": [round(x) for x in (done.get(k) or [])]} for k in set(pend) | set(done) if k is not None}
+
+wait = {"asof": str(asof), "national": waits(None)["all"], "court": waits("court"), "custody": waits("custody")}
+# Monthly median days to finish, national, for the trend chart.
+wt = rows(f"""SELECT date_trunc('month', end_date) m, quantile_cont(datediff('day', start_date, end_date), 0.5) d
+  FROM spells WHERE end_date >= DATE '2012-01-01' AND end_date < DATE '{cut}' GROUP BY ALL ORDER BY m""")
+wait["monthly_median_finished_days"] = {"months": [ym(r["m"]) for r in wt], "days": [round(r["d"]) for r in wt]}
+
 def dump(name, obj):
     with open(os.path.join(out, name), "w") as f:
         json.dump(obj, f, separators=(",", ":"), default=str)
@@ -83,4 +101,5 @@ dump("national.json", national)
 dump("courts.json", {"months": national["months"], "courts": courts})
 dump("breakdowns.json", {"months": national["months"], "custody": by_custody, "case_type": by_type})
 dump("meta.json", meta)
+dump("waits.json", wait)
 print(json.dumps(meta, indent=1, default=str))
