@@ -183,7 +183,7 @@ export function backtest(series, { origins = 36, horizons = [6, 12], window = 12
 // Pick the uncertainty scale that would have put about 80% of past 12-month outcomes inside the range.
 export function tuneUncertainty(series, { origins = 48, target = 80, horizon = 12 } = {}) {
   let best = { scale: 1, cover: 0 };
-  for (const scale of [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6]) {
+  for (const scale of [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6]) {
     const cover = backtest(series, { origins, horizons: [horizon], levelUncertainty: scale }).summary[horizon]?.insideBandPct ?? 0;
     best = { scale, cover };
     if (cover >= target) break;

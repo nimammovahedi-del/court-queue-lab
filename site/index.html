@@ -4,52 +4,219 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Court Queue Lab (test page)</title>
-<style>
-  body { font: 15px/1.45 system-ui, sans-serif; max-width: 1000px; margin: 1.5rem auto; padding: 0 1rem; color: #111; }
-  fieldset { border: 1px solid #ccc; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .6rem 1rem; }
-  label { display: flex; flex-direction: column; font-size: 13px; }
-  input, select { font: inherit; padding: 2px 4px; }
-  svg { width: 100%; height: auto; border: 1px solid #ddd; margin-top: 1rem; }
-  table { border-collapse: collapse; margin-top: .5rem; font-size: 13px; }
-  td, th { border: 1px solid #ddd; padding: 3px 8px; text-align: right; }
-  th:first-child, td:first-child { text-align: left; }
-  .note { color: #555; font-size: 13px; }
-  #out b { font-size: 18px; }
-</style>
+<meta name="description" content="A free what-if model of the US immigration court backlog. Change judges, hiring and new cases, and see where the backlog and waiting times are heading, with honest ranges.">
+<title>Court Queue Lab: where the immigration court backlog is heading</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<h1>Court Queue Lab</h1>
-<p class="note">Test page, no design yet. A what-if model of the US immigration court backlog built from EOIR's monthly case file. Settings live in the address bar, so a link reproduces the scenario.</p>
+<a class="skip" href="#model">Skip to the model</a>
 
-<form id="f">
-<fieldset>
-  <label>Court <select name="court"><option value="">All courts (national)</option></select></label>
-  <label>Years ahead <input name="years" type="number" min="1" max="10" value="5"></label>
-  <label>Judges today (blank = from data) <input name="judges" type="number" min="0"></label>
-  <label>New judges hired per year <input name="hires" type="number" min="0" value="0"></label>
-  <label>Judges leaving per year (%) <input name="attrition" type="number" min="0" max="50" step="0.5" value="8"></label>
-  <label>Months for a new judge to reach full speed <input name="ramp" type="number" min="0" max="36" value="12"></label>
-  <label>Temporary judges added <input name="temp" type="number" min="0" value="0"></label>
-  <label>Temporary judge output vs permanent (%) <input name="tempout" type="number" min="0" max="150" value="70"></label>
-  <label>Cap on permanent judges (0 = none) <input name="cap" type="number" min="0" value="0"></label>
-  <label>Change in new cases (%) <input name="arr" type="number" min="-90" max="300" value="0"></label>
-  <label>Change in cases finished per judge (%) <input name="prod" type="number" min="-90" max="300" value="0"></label>
-  <label>Target backlog for the "hires needed" search <input name="target" type="number" min="0"></label>
-</fieldset>
-</form>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Court Queue Lab home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="4" width="20" height="3"/><rect x="2" y="10.5" width="14" height="3"/><rect x="2" y="17" width="8" height="3"/></svg>
+      <span>Court Queue Lab</span><span class="tag mono">Working name · test build</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#model">Model</a><a href="#courts">Courts</a><a href="#accuracy">Accuracy</a><a href="#method">Method</a>
+    </nav>
+  </div>
+</header>
 
-<div id="out"></div>
-<svg id="chart" viewBox="0 0 1000 420" role="img" aria-label="Backlog history and projection"></svg>
+<main>
+  <section class="hero wrap" aria-labelledby="h-hero">
+    <p class="eyebrow mono">US immigration courts · data to <span data-k="asof">…</span></p>
+    <h1 id="h-hero">Where is the immigration court backlog heading?</h1>
+    <p class="lede">Change the number of judges, hiring and new cases, and see what happens to the backlog and to waiting times over the next years. Every projection comes with a range, and the model is scored every month against what really happened.</p>
+    <ul class="stats" id="stats" aria-label="The court system today"></ul>
+  </section>
 
-<h2>How the rebuilt numbers compare with published counts</h2>
-<p class="note">TRAC rebuilds "active" pending cases from the same EOIR file and matches almost exactly. EOIR's own statistics count about 9% more pending cases, likely including inactive ones.</p>
-<table id="checks"></table>
+  <section id="model" class="band-section" aria-labelledby="h-model">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-model">Try a scenario</h2>
+        <p class="mono small">Each projection runs 500 times with different random levels. The shaded area holds 8 out of 10 runs.</p>
+      </div>
+      <div class="model-grid">
+        <form id="f" class="panel controls" aria-labelledby="h-controls" novalidate>
+          <h3 id="h-controls" class="sr-only">Scenario settings</h3>
 
-<h2>Back-test: how good were past "no change" forecasts?</h2>
-<p class="note">From each of the last 48 months, the model forecast the backlog 6 and 12 months ahead using only the data known then, then compared with what happened.</p>
-<table id="bt"></table>
-<p class="note" id="meta"></p>
+          <label class="field"><span class="mono lbl">Court</span>
+            <select name="court" id="court"><option value="">All courts (national)</option></select>
+          </label>
+
+          <fieldset class="presets">
+            <legend class="mono lbl">Start from</legend>
+            <div class="chips" id="presets" role="radiogroup" aria-label="Scenario presets"></div>
+            <p class="hint" id="preset-desc" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mono lbl">Judges</legend>
+            <div class="slider" data-name="hires" data-min="0" data-max="600" data-step="10" data-label="New judges hired per year"></div>
+            <div class="slider" data-name="attrition" data-min="0" data-max="30" data-step="0.5" data-label="Judges leaving per year" data-unit="%"></div>
+            <div class="slider" data-name="temp" data-min="0" data-max="800" data-step="10" data-label="Temporary judges added now"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="mono lbl">Cases</legend>
+            <div class="slider" data-name="arr" data-min="-80" data-max="300" data-step="5" data-label="Change in new cases each month" data-unit="%" data-signed="1"></div>
+            <div class="slider" data-name="prod" data-min="-50" data-max="100" data-step="5" data-label="Change in cases each judge finishes" data-unit="%" data-signed="1"></div>
+          </fieldset>
+
+          <details class="more">
+            <summary class="mono lbl">More settings</summary>
+            <div class="slider" data-name="years" data-min="1" data-max="10" data-step="1" data-label="Years ahead"></div>
+            <div class="slider" data-name="ramp" data-min="0" data-max="36" data-step="1" data-label="Months for a new judge to reach full speed"></div>
+            <div class="slider" data-name="tempout" data-min="10" data-max="120" data-step="5" data-label="Temporary judge output vs permanent" data-unit="%"></div>
+            <div class="slider" data-name="cap" data-min="0" data-max="1500" data-step="10" data-label="Cap on permanent judges (0 = none)"></div>
+            <label class="field"><span class="mono lbl">Judges today (blank = from the data)</span><input name="judges" type="number" min="0" inputmode="numeric"></label>
+          </details>
+
+          <div class="actions">
+            <button type="button" id="share" class="btn">Copy link to this scenario</button>
+            <button type="button" id="csv" class="btn ghost">Download projection (CSV)</button>
+            <button type="button" id="reset" class="btn ghost">Reset</button>
+          </div>
+          <p class="hint" id="share-msg" role="status"></p>
+        </form>
+
+        <div class="results">
+          <div class="outcomes" id="outcomes" aria-live="polite" aria-atomic="true"></div>
+          <figure class="panel chart-card">
+            <figcaption>
+              <span class="mono lbl" id="chart-title">Cases waiting</span>
+              <span class="legend">
+                <span><i class="key hist"></i>Actual</span>
+                <span><i class="key base dashed"></i>No change</span>
+                <span><i class="key scen"></i>Your scenario</span>
+                <span><i class="key bandkey"></i>8 in 10 runs</span>
+              </span>
+            </figcaption>
+            <div class="chart" id="chart-main"></div>
+            <details class="table-toggle"><summary>Show as a table</summary><div id="table-main"></div></details>
+          </figure>
+          <div class="two">
+            <figure class="panel chart-card">
+              <figcaption><span class="mono lbl">Judges</span></figcaption>
+              <div class="chart small" id="chart-judges"></div>
+            </figure>
+            <figure class="panel chart-card">
+              <figcaption><span class="mono lbl">Cases in and finished per month</span><span class="legend"><span><i class="key"></i>New</span><span><i class="key alt"></i>Finished</span><span><i class="key dashed"></i>Projected</span></span></figcaption>
+              <div class="chart small" id="chart-flow"></div>
+            </figure>
+          </div>
+
+          <div class="panel reverse">
+            <h3>What would it take?</h3>
+            <p>Find the fewest new judges a year that bring the middle projection down to a target, keeping your other settings.</p>
+            <div class="reverse-row">
+              <label class="field"><span class="mono lbl">Target backlog</span><input id="target" type="number" min="0" step="10000" inputmode="numeric"></label>
+              <label class="field"><span class="mono lbl">Within (years)</span><input id="target-years" type="number" min="1" max="10" value="5" inputmode="numeric"></label>
+              <button type="button" id="solve" class="btn">Find hires needed</button>
+            </div>
+            <p id="solve-out" class="solve-out" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="courts" class="wrap" aria-labelledby="h-courts">
+    <div class="section-head">
+      <h2 id="h-courts">Every court</h2>
+      <p class="mono small">Months to clear = cases waiting ÷ cases finished per month at the recent pace, with no new cases. Select a court to model it.</p>
+    </div>
+    <div class="table-tools">
+      <label class="field inline"><span class="mono lbl">Find a court</span><input id="court-filter" type="search" placeholder="City or state" autocomplete="off"></label>
+      <p class="mono small" id="court-count" aria-live="polite"></p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="h-courts">
+      <table class="courts" id="courts-table"></table>
+    </div>
+    <div class="custody" id="custody"></div>
+  </section>
+
+  <section id="accuracy" class="band-section" aria-labelledby="h-acc">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-acc">How accurate is it?</h2>
+        <p class="mono small">From each of the last 48 months, the model projected 12 months ahead using only what was known then. Here is what it said, and what happened.</p>
+      </div>
+      <div class="acc-grid">
+        <figure class="panel chart-card">
+          <figcaption>
+            <span class="mono lbl">12-month projections vs what happened</span>
+            <span class="legend"><span><i class="key hist"></i>Actual</span><span><i class="key scen dashed"></i>Projected 12 months earlier</span><span><i class="key bandkey"></i>Its range</span></span>
+          </figcaption>
+          <div class="chart" id="chart-bt"></div>
+        </figure>
+        <div>
+          <ul class="scores" id="scores"></ul>
+          <h3 class="mono lbl">Does the data match published counts?</h3>
+          <div id="checks"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="wrap" aria-labelledby="h-method">
+    <div class="section-head"><h2 id="h-method">How it works</h2></div>
+    <figure class="panel diagram">
+      <svg viewBox="0 0 960 230" role="img" aria-labelledby="diag-t diag-d">
+        <title id="diag-t">How the model works</title>
+        <desc id="diag-d">New cases flow into the backlog each month. Judges finish cases and take them out. The number of judges changes with hires, departures and temporary judges, and new judges ramp up to full speed.</desc>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="arrowhead"/></marker></defs>
+        <g class="node"><rect x="10" y="70" width="170" height="70" rx="4"/><text x="95" y="100" text-anchor="middle" class="t">New cases</text><text x="95" y="122" text-anchor="middle" class="s">each month</text></g>
+        <path d="M180,105 H300" class="flow" marker-end="url(#ar)"/>
+        <g class="node strong"><rect x="300" y="55" width="220" height="100" rx="4"/><text x="410" y="98" text-anchor="middle" class="t">Backlog</text><text x="410" y="122" text-anchor="middle" class="s">cases waiting</text></g>
+        <path d="M520,105 H640" class="flow" marker-end="url(#ar)"/>
+        <g class="node"><rect x="640" y="70" width="170" height="70" rx="4"/><text x="725" y="100" text-anchor="middle" class="t">Finished</text><text x="725" y="122" text-anchor="middle" class="s">judges × output</text></g>
+        <g class="node soft"><rect x="500" y="170" width="350" height="50" rx="4"/><text x="675" y="200" text-anchor="middle" class="s">Judges: + hires (ramping up) − departures + temporary</text></g>
+        <path d="M725,170 V145" class="flow" marker-end="url(#ar)"/>
+        <g class="node soft"><rect x="10" y="170" width="290" height="50" rx="4"/><text x="155" y="200" text-anchor="middle" class="s">Your setting: change in new cases</text></g>
+        <path d="M95,170 V145" class="flow" marker-end="url(#ar)"/>
+        <g class="node soft"><rect x="830" y="70" width="120" height="70" rx="4"/><text x="890" y="100" text-anchor="middle" class="s">500 runs</text><text x="890" y="120" text-anchor="middle" class="s">→ range</text></g>
+        <path d="M810,105 H830" class="flow"/>
+        <text x="410" y="30" text-anchor="middle" class="s">Each month: backlog = last month + new cases − finished</text>
+      </svg>
+    </figure>
+    <div class="method-cols">
+      <div>
+        <h3>Data</h3>
+        <ul>
+          <li>The court system's own case file, which it publishes every month (about 17 million proceedings since the 1980s). This site rebuilds itself when a new file appears.</li>
+          <li>A case counts as waiting from the day it is filed until a judge finishes it. A case that is reopened later counts again from then.</li>
+          <li>A judge counts as active in a month when they finished at least 10 cases.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Model</h3>
+        <ul>
+          <li>Starting point: the last 12 months of new cases, judges and cases finished per judge.</li>
+          <li>New judges start at a quarter of full speed and reach it over the ramp-up months.</li>
+          <li>Each run draws a different level for new cases and judge output, and lets them drift month to month. The drift size is set so that past ranges held the real outcome about 8 times in 10.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Limits</h3>
+        <ul>
+          <li>The model does not know about future policy changes. It shows what follows from the settings you choose.</li>
+          <li>"Wait for a case filed today" assumes cases are heard in order. Detained cases go much faster, and some cases jump the queue.</li>
+          <li>Court-level projections treat each court on its own. Transfers between courts are not modelled.</li>
+          <li>This is a research tool, not legal advice, and it says nothing about any single case.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="mono small" id="source"></p>
+    <p class="mono small">Free to use. Research tool, not legal advice.</p>
+  </div>
+</footer>
 
 <script type="module" src="js/app.js"></script>
 </body>
